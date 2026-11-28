@@ -41,31 +41,23 @@ fun CategorySelectionDialog(
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                if (categories.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.dialog_no_category_found),
-                        modifier = Modifier.padding(vertical = 16.dp),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 300.dp)
-                    ) {
-                        items(categories) { category ->
-                            Text(
-                                text = category.name,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        onCategorySelected(category.firestoreId, category.name)
-                                        onDismiss()
-                                    }
-                                    .padding(vertical = 12.dp, horizontal = 12.dp),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                        }
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 300.dp)
+                ) {
+                    items(categories) { category ->
+                        Text(
+                            text = category.name,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onCategorySelected(category.firestoreId, category.name)
+                                    onDismiss()
+                                }
+                                .padding(vertical = 12.dp, horizontal = 12.dp),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
                     }
                 }
                 

@@ -372,6 +372,9 @@ lost and when you create your account again using the same email, you will need 
     <string name="group_invite_title">Invite to %1$s</string>
     <string name="group_invite_desc">The invited user will be able to collaborate on the group list %1$s.</string>
     <string name="group_user_code_label">8-digit User Code</string>
+    <string name="group_scan_qr_title">Scan QR Code</string>
+    <string name="group_camera_permission_required">Camera permission required to scan user QR Code.</string>
+    <string name="group_grant_permission">Grant Permission</string>
     <string name="group_permission_label">Permission:</string>
     <string name="group_editor_desc">Can add, edit, and permanently remove items.</string>
     <string name="group_reader_desc">Can add and edit (except permanent removal).</string>
@@ -434,6 +437,14 @@ lost and when you create your account again using the same email, you will need 
     <string name="profile_trial_active_subtitle">Unlimited product registration by barcode</string>
     <string name="profile_view_premium_plans">View Premium Plans</string>
 
+    <!-- Category Instruction BottomSheet -->
+    <string name="category_instruction_title">Organize Your Products by Category</string>
+    <string name="category_instruction_subtitle">Follow the steps below to start scanning:</string>
+    <string name="category_instruction_step_1">1. Tap the \"+\" button at the top of the screen to create your first category (e.g., Frozen, Dairy, Produce, Bakery, etc.).</string>
+    <string name="category_instruction_step_2">2. Return to the home screen, tap the add button, and select the created category.</string>
+    <string name="category_instruction_step_3">3. Ready! Now you can easily scan and add your products.</string>
+    <string name="category_instruction_button">Create Category Now</string>
+
     <!-- Category Image Selection -->
     <string name="category_select_image_title">Select an image for category</string>
 
@@ -457,6 +468,7 @@ lost and when you create your account again using the same email, you will need 
     <string name="trash_empty_message">Your trash is empty</string>
     <string name="trash_delete_permanently_title">Delete Permanently</string>
     <string name="trash_delete_permanently_msg">This action cannot be undone. Do you want to delete \"%1$s\" forever?</string>
+    <string name="trash_reader_delete_permission_msg">Only Administrators or Editors can permanently delete products.</string>
     <string name="trash_restore_title">Restore Product</string>
     <string name="trash_restore_msg">Do you want to return \"%1$s\" to your product list?</string>
     <string name="trash_delete_button">Delete</string>

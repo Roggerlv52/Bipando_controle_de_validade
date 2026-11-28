@@ -58,6 +58,7 @@ data class HomeState(
     val freeLimit: Int = 100,
     val isTrialActive: Boolean = false,
     val trialDaysRemaining: Int = 0,
+    val isTrialBannerDismissed: Boolean = false,
     val hasUnlimitedAccess: Boolean = false,
     val activeCount: Int = 0,
     val globalTotalCount: Int = 0,
@@ -622,6 +623,10 @@ class HomeViewModel(
         if (!active) {
             _searchQuery.value = ""
         }
+    }
+
+    fun dismissTrialBanner() {
+        _uiState.update { it.copy(isTrialBannerDismissed = true) }
     }
 
     override fun onCleared() {

@@ -1,12 +1,6 @@
 package com.rogger.bp.ui.category.view.componentes
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,11 +13,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.rogger.bp.R
 
-/*
- * Desenvolvido por Roger de Oliveira
- * Data: 03/10/2026
- * Hora: 17:21
- */
 @Composable
 fun EmptyCategoriesState() {
     Column(
@@ -36,7 +25,7 @@ fun EmptyCategoriesState() {
         AsyncImage(
             model = R.drawable.ww,
             contentDescription = null,
-            modifier = Modifier.size(150.dp)
+            modifier = Modifier.size(155.dp),
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(

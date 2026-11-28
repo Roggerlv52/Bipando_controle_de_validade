@@ -2,6 +2,7 @@ package com.rogger.bp.ui.scanner
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -336,7 +337,8 @@ fun ScannerScreen(
                     val observer = LifecycleEventObserver { _, event ->
                         when (event) {
                             Lifecycle.Event.ON_RESUME -> {
-                                if (!showManualEntryDialog) barcodeView?.resume()
+                                hasCameraPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                                if (!showManualEntryDialog && hasCameraPermission) barcodeView?.resume()
                             }
                             Lifecycle.Event.ON_PAUSE -> barcodeView?.pause()
                             else -> {}
@@ -360,7 +362,22 @@ fun ScannerScreen(
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = { launcher.launch(Manifest.permission.CAMERA) }) {
+                    Button(onClick = {
+                        val permission = Manifest.permission.CAMERA
+                        val activity = context as? android.app.Activity
+                        if (activity != null && !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)) {
+                            try {
+                                val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                    data = Uri.fromParts("package", context.packageName, null)
+                                }
+                                context.startActivity(intent)
+                            } catch (_: Exception) {
+                                launcher.launch(permission)
+                            }
+                        } else {
+                            launcher.launch(permission)
+                        }
+                    }) {
                         Text(stringResource(R.string.scanner_grant_permission))
                     }
                 }

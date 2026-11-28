@@ -271,7 +271,16 @@ class GroupsViewModel(
         val user = authRepository.getCurrentUser() ?: return
         val currentState = _uiState.value
         val group = currentState.groups.find { it.groupId == groupId } ?: return
-        
+
+        val isGroupAdmin = group.adminId == user.uuid
+        val members = currentState.membersMap[groupId] ?: emptyList()
+        val userRoleInGroup = if (isGroupAdmin) "Admin" else (members.find { it.id == user.uuid }?.role ?: "Reader")
+
+        if (!userRoleInGroup.equals("Admin", ignoreCase = true) && !userRoleInGroup.equals("Editor", ignoreCase = true)) {
+            _uiState.update { it.copy(error = "Apenas Administradores ou Editores podem enviar convites.") }
+            return
+        }
+
         _uiState.update { it.copy(isLoading = true) }
         
         viewModelScope.launch {
@@ -324,6 +333,17 @@ class GroupsViewModel(
     }
 
     fun updateMemberRole(groupId: String, memberId: String, newRole: String) {
+        val currentUser = authRepository.getCurrentUser() ?: return
+        val currentGroup = _uiState.value.groups.find { it.groupId == groupId }
+        val isGroupAdmin = currentGroup?.adminId == currentUser.uuid
+        val members = _uiState.value.membersMap[groupId] ?: emptyList()
+        val userRoleInGroup = if (isGroupAdmin) "Admin" else (members.find { it.id == currentUser.uuid }?.role ?: "Reader")
+
+        if (!userRoleInGroup.equals("Admin", ignoreCase = true)) {
+            _uiState.update { it.copy(error = "Apenas Administradores podem alterar permissões de membros.") }
+            return
+        }
+
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             val result = groupRepository.updateMemberRole(groupId, memberId, newRole)
@@ -335,6 +355,17 @@ class GroupsViewModel(
     }
 
     fun removeMember(groupId: String, memberId: String) {
+        val currentUser = authRepository.getCurrentUser() ?: return
+        val currentGroup = _uiState.value.groups.find { it.groupId == groupId }
+        val isGroupAdmin = currentGroup?.adminId == currentUser.uuid
+        val members = _uiState.value.membersMap[groupId] ?: emptyList()
+        val userRoleInGroup = if (isGroupAdmin) "Admin" else (members.find { it.id == currentUser.uuid }?.role ?: "Reader")
+
+        if (!userRoleInGroup.equals("Admin", ignoreCase = true)) {
+            _uiState.update { it.copy(error = "Apenas Administradores podem remover membros do grupo.") }
+            return
+        }
+
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             val result = groupRepository.removeMember(groupId, memberId)
@@ -347,6 +378,17 @@ class GroupsViewModel(
 
     fun renameGroup(groupId: String, newName: String) {
         if (newName.isBlank()) return
+
+        val currentUser = authRepository.getCurrentUser() ?: return
+        val currentGroup = _uiState.value.groups.find { it.groupId == groupId }
+        val isGroupAdmin = currentGroup?.adminId == currentUser.uuid
+        val members = _uiState.value.membersMap[groupId] ?: emptyList()
+        val userRoleInGroup = if (isGroupAdmin) "Admin" else (members.find { it.id == currentUser.uuid }?.role ?: "Reader")
+
+        if (!userRoleInGroup.equals("Admin", ignoreCase = true) && !userRoleInGroup.equals("Editor", ignoreCase = true)) {
+            _uiState.update { it.copy(error = "Apenas Administradores ou Editores podem renomear o grupo.") }
+            return
+        }
 
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {

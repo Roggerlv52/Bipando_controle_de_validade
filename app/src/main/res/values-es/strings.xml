@@ -371,6 +371,9 @@
     <string name="group_invite_title">Invitar a %1$s</string>
     <string name="group_invite_desc">El usuario invitado podrá colaborar en la lista del grupo %1$s.</string>
     <string name="group_user_code_label">Código de 8 dígitos de Usuario</string>
+    <string name="group_scan_qr_title">Escanear código QR</string>
+    <string name="group_camera_permission_required">Se requiere permiso de cámara para escanear el código QR del usuario.</string>
+    <string name="group_grant_permission">Conceder Permiso</string>
     <string name="group_permission_label">Permiso:</string>
     <string name="group_editor_desc">Puede añadir, editar y eliminar permanentemente.</string>
     <string name="group_reader_desc">Puede añadir y editar (excepto eliminación permanente).</string>
@@ -432,6 +435,14 @@
     <string name="profile_trial_days_remaining_card">Prueba gratis: %1$d días restantes</string>
     <string name="profile_trial_active_subtitle">Registro ilimitado de productos por código de barras</string>
     <string name="profile_view_premium_plans">Ver Planes Premium</string>
+    <!-- Category Instruction BottomSheet -->
+    <string name="category_instruction_title">Organiza tus Productos por Categoría</string>
+    <string name="category_instruction_subtitle">Sigue los pasos a continuación para empezar a escanear:</string>
+    <string name="category_instruction_step_1">1. Toca el botón \"+\" en la parte superior de la pantalla para crear tu primera categoría (ej.: Congelados, Lácteos, Frutas y Verduras, Panadería, etc.).</string>
+    <string name="category_instruction_step_2">2. Vuelve a la pantalla de inicio, toca el botón de agregar y selecciona la categoría creada.</string>
+    <string name="category_instruction_step_3">3. ¡Listo! Ahora ya puedes escanear y agregar tus productos fácilmente.</string>
+    <string name="category_instruction_button">Crear Categoría Ahora</string>
+
     <!-- Category Image Selection -->
     <string name="category_select_image_title">Elija una imagen para la categoría</string>
 
@@ -455,6 +466,7 @@
     <string name="trash_empty_message">Tu papelera está vacía</string>
     <string name="trash_delete_permanently_title">Eliminar Definitivamente</string>
     <string name="trash_delete_permanently_msg">Esta acción no se puede deshacer. ¿Deseas eliminar \"%1$s\" para siempre?</string>
+    <string name="trash_reader_delete_permission_msg">Solo los Administradores o Editores pueden eliminar productos definitivamente.</string>
     <string name="trash_restore_title">Restaurar Producto</string>
     <string name="trash_restore_msg">¿Deseas devolver \"%1$s\" a tu lista de productos?</string>
     <string name="trash_delete_button">Eliminar</string>

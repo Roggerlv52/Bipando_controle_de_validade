@@ -29,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,8 +49,10 @@ import com.rogger.bp.R
 import com.rogger.bp.domain.model.Category
 import com.rogger.bp.ui.category.presentation.CategoryViewModel
 import androidx.annotation.StringRes
+import com.rogger.bp.ui.category.view.componentes.CategoryInstructionBottomSheet
 import com.rogger.bp.ui.category.view.componentes.CategoryImageSelectionDialog
 import com.rogger.bp.ui.category.view.componentes.CategoryItem
+import com.rogger.bp.util.RoundedTopAppBarContainer
 import com.rogger.bp.ui.category.view.componentes.EmptyCategoriesState
 import com.rogger.bp.ui.commun.SharedPreferencesManager
 import com.rogger.bp.ui.componentes.BipandoTextField
@@ -96,6 +99,23 @@ fun CategoryScreen(
     // Estado para o Dialog de Seleção de Imagem da Categoria
     var categoryForIconPicker by remember { mutableStateOf<Category?>(null) }
     var iconRefreshTrigger by remember { mutableIntStateOf(0) }
+    var showInstructionBottomSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.categories) {
+        if (state.categories.isEmpty()) {
+            showInstructionBottomSheet = true
+        }
+    }
+
+    if (showInstructionBottomSheet && state.categories.isEmpty()) {
+        CategoryInstructionBottomSheet(
+            onDismiss = { showInstructionBottomSheet = false },
+            onCreateCategoryClick = {
+                showInstructionBottomSheet = false
+                showAddDialog = true
+            }
+        )
+    }
 
     if (showAddDialog) {
         AlertDialog(
@@ -201,36 +221,34 @@ fun CategoryScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.category), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { showAddDialog = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.category_dialog_new_title),
-                            tint = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+            RoundedTopAppBarContainer {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.category), fontWeight = FontWeight.Bold) },
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { showAddDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = stringResource(R.string.category_dialog_new_title),
+                                tint = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                        actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 )
-            )
+            }
         }
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = padding.calculateTopPadding())
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
             AsyncImage(
                 model = R.drawable.fundo_vector,
                 contentDescription = null,
@@ -241,50 +259,56 @@ fun CategoryScreen(
             // Overlay para garantir legibilidade das categorias
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
 
-            if (state.categories.isEmpty() && !state.isLoading) {
-                EmptyCategoriesState()
-            } else {
-                val navBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = padding.calculateTopPadding())
+            ) {
+                if (state.categories.isEmpty()) {
+                    EmptyCategoriesState()
+                } else {
+                    val navBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        top = 16.dp,
-                        end = 16.dp,
-                        bottom = 16.dp + navBarBottomPadding
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(
-                        items = state.categories,
-                        key = { it.id }
-                    ) { category ->
-                        SwipeToDeleteContainer(
-                            item = category,
-                            onDelete = {
-                                categoryToDelete = it
-                                showDeleteDialog = true
-                            },
-                            onEdit = {
-                                categoryToEdit = it
-                                editCategoryName = it.name
-                                showEditDialog = true
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            top = 16.dp,
+                            end = 16.dp,
+                            bottom = 16.dp + navBarBottomPadding
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(
+                            items = state.categories,
+                            key = { it.id }
+                        ) { category ->
+                            SwipeToDeleteContainer(
+                                item = category,
+                                onDelete = {
+                                    categoryToDelete = it
+                                    showDeleteDialog = true
+                                },
+                                onEdit = {
+                                    categoryToEdit = it
+                                    editCategoryName = it.name
+                                    showEditDialog = true
+                                }
+                            ) {
+                                CategoryItem(
+                                    category = category,
+                                    refreshTrigger = iconRefreshTrigger,
+                                    onClick = { onCategoryClick(category) },
+                                    onIconClick = { categoryForIconPicker = category }
+                                )
                             }
-                        ) {
-                            CategoryItem(
-                                category = category,
-                                refreshTrigger = iconRefreshTrigger,
-                                onClick = { onCategoryClick(category) },
-                                onIconClick = { categoryForIconPicker = category }
-                            )
                         }
                     }
                 }
-            }
 
-            if (state.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                if (state.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
             }
         }
     }

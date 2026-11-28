@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -48,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.rogger.bp.util.RoundedTopAppBarContainer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -82,6 +84,7 @@ fun GroupsScreen(
     var showCreateGroupDialog by remember { mutableStateOf(false) }
     var groupToEdit by remember { mutableStateOf<PostGroup?>(null) }
     var groupToLeave by remember { mutableStateOf<PostGroup?>(null) }
+    var showQrScannerDialog by remember { mutableStateOf(false) }
 
     var memberToManage by remember { mutableStateOf<Pair<String, GroupMember>?>(null) }
     var expandedGroupId by remember { mutableStateOf<String?>(null) }
@@ -110,6 +113,16 @@ fun GroupsScreen(
         )
     }
 
+    if (showQrScannerDialog) {
+        com.rogger.bp.ui.groups.view.componentes.OpenCameraQr(
+            onCodeScanned = { scannedCode ->
+                newUserCode = scannedCode.trim().take(8).uppercase()
+                showQrScannerDialog = false
+            },
+            onDismiss = { showQrScannerDialog = false }
+        )
+    }
+
     groupToInvite?.let { group ->
         AlertDialog(
             onDismissRequest = {
@@ -125,7 +138,8 @@ fun GroupsScreen(
                         value = newUserCode,
                         onValueChange = { newUserCode = it },
                         label = stringResource(R.string.group_user_code_label),
-                        leadingIcon = Icons.Default.Person
+                        leadingIcon = Icons.Default.QrCode2,
+                        onLeadingIconClick = { showQrScannerDialog = true }
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(stringResource(R.string.group_permission_label), fontWeight = FontWeight.Bold)
@@ -364,28 +378,30 @@ fun GroupsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.group_screen_title),
-                    fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { showCreateGroupDialog = true }) {
-                        Icon(Icons.Default.Add,
-                            contentDescription = stringResource(R.string.group_screen_new_group))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+            RoundedTopAppBarContainer {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.group_screen_title),
+                        fontWeight = FontWeight.Bold) },
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.cd_back))
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { showCreateGroupDialog = true }) {
+                            Icon(Icons.Default.Add,
+                                contentDescription = stringResource(R.string.group_screen_new_group))
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                        actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 )
-            )
+            }
         }
     ) { padding ->
         PullToRefreshBox(

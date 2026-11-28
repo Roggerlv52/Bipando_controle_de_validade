@@ -91,6 +91,7 @@ import com.rogger.bp.ui.home.view.componentes.SearchTopAppBar
 import com.rogger.bp.ui.home.view.componentes.TrialWelcomeDialog
 import com.rogger.bp.ui.home.view.componentes.UpdateBottomSheet
 import com.rogger.bp.ui.naviation.Routes
+import com.rogger.bp.ui.category.view.componentes.CategoryInstructionBottomSheet
 import com.rogger.bp.util.CategorySelectionDialog
 import com.rogger.bp.util.DeleteConfirmationDialog
 import com.rogger.bp.util.ShareUtil
@@ -128,7 +129,6 @@ fun HomeScreen(
             showVoiceSearchDialog = true
         }
     }
-
     // Observa o resultado do scanner para pesquisa vindo do savedStateHandle
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     LaunchedEffect(navBackStackEntry) {
@@ -271,7 +271,8 @@ fun HomeScreen(
             onLogout = { viewModel.logout(context, onLogout) },
             onPaymentClick = onPaymentClick,
             onExportPdf = { viewModel.exportPdf(context) },
-            onExportExcel = { viewModel.exportExcel(context) }
+            onExportExcel = { viewModel.exportExcel(context) },
+            onDismissTrialBanner = viewModel::dismissTrialBanner
         )
 
 
@@ -286,12 +287,10 @@ fun HomeScreen(
                 }
             )
         }
-
         // Verifica e exibe o BottomSheet de Atualização do Google Play (In-App Update)
         UpdateBottomSheet()
     }
 }
-
 private fun abrirSuporteEmail(context: android.content.Context) {
     val subject = context.getString(R.string.support_email_subject)
     val uriText = "mailto:bipandosuporte@gmail.com" +
@@ -326,14 +325,14 @@ fun HomeScreenContent(
     onLogout: () -> Unit,
     onPaymentClick: (Boolean) -> Unit,
     onExportPdf: () -> Unit,
-    onExportExcel: () -> Unit
+    onExportExcel: () -> Unit,
+    onDismissTrialBanner: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showCategoryDialog by remember { mutableStateOf(false) }
     var deleteDialogProducts by remember { mutableStateOf<Pair<List<Product>, String>?>(null) }
     val removingProductUuids = remember { mutableStateListOf<String>() }
-    var trialBannerDismissed by remember { mutableStateOf(false) }
     var showWelcomeDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.isTrialActive, state.userName) {
@@ -386,12 +385,22 @@ fun HomeScreenContent(
     }
 
     if (showCategoryDialog) {
-        CategorySelectionDialog(
-            categories = categories,
-            onDismiss = { showCategoryDialog = false },
-            onCategorySelected = { id, name -> onScannerNavigate(id, name) },
-            onAddCategory = { onCategoryClick() }
-        )
+        if (categories.isEmpty()) {
+            CategoryInstructionBottomSheet(
+                onDismiss = { showCategoryDialog = false },
+                onCreateCategoryClick = {
+                    showCategoryDialog = false
+                    onCategoryClick()
+                }
+            )
+        } else {
+            CategorySelectionDialog(
+                categories = categories,
+                onDismiss = { showCategoryDialog = false },
+                onCategorySelected = { id, name -> onScannerNavigate(id, name) },
+                onAddCategory = { onCategoryClick() }
+            )
+        }
     }
 
     deleteDialogProducts?.let { (products, statusText) ->
@@ -412,7 +421,6 @@ fun HomeScreenContent(
                     // Tempo da animação (600ms) + um pequeno buffer para garantir suavidade
                     kotlinx.coroutines.delay(650)
                     onDeleteProducts(products)
-
                     // Aguardamos o processamento do DB e a emissão do novo Flow de produtos
                     // Isso evita que o item 'pisque' de volta caso a lista local ainda contenha o item
                     kotlinx.coroutines.delay(400)
@@ -451,6 +459,8 @@ fun HomeScreenContent(
                 onClick = {
                     if (state.isLimitReached) {
                         onPaymentClick(true)
+                    } else if (categories.isEmpty()) {
+                        onCategoryClick()
                     } else {
                         showCategoryDialog = true
                     }
@@ -481,7 +491,13 @@ fun HomeScreenContent(
                 // Estado vazio real (após o Room já ter emitido a leitura e a lista realmente estar vazia)
                 EmptyState(
                     isSearch = state.searchQuery.isNotEmpty(),
-                    onAddClick = { showCategoryDialog = true }
+                    onAddClick = {
+                        if (categories.isEmpty()) {
+                            onCategoryClick()
+                        } else {
+                            showCategoryDialog = true
+                        }
+                    }
                 )
             } else if (!isListVisuallyEmpty) {
                 val groupedProducts = remember(state.products) {
@@ -500,12 +516,12 @@ fun HomeScreenContent(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = 0.9.dp, bottom = totalBottomPadding)
                 ) {
-                    if (state.isTrialActive && state.trialDaysRemaining <= 7 && !state.isPremium && !trialBannerDismissed) {
+                    if (state.isTrialActive && state.trialDaysRemaining <= 7 && !state.isPremium && !state.isTrialBannerDismissed) {
                         item {
                             TrialWarningBanner(
                                 daysRemaining = state.trialDaysRemaining,
                                 onPaymentClick = { onPaymentClick(false) },
-                                onDismiss = { trialBannerDismissed = true }
+                                onDismiss = onDismissTrialBanner
                             )
                         }
                     }
@@ -522,7 +538,9 @@ fun HomeScreenContent(
                                 userRole = userRole,
                                 onRemoveGroup = { statusText ->
                                     if (userRole.equals("Reader", ignoreCase = true)) {
-                                        android.widget.Toast.makeText(context, "Apenas Administradores ou Editores podem remover itens.", android.widget.Toast.LENGTH_SHORT).show()
+                                        android.widget.Toast.makeText(context,
+                                            "Apenas Administradores ou Editores podem remover itens.",
+                                            android.widget.Toast.LENGTH_SHORT).show()
                                     } else {
                                         deleteDialogProducts = items.map { it.first } to statusText
                                     }
