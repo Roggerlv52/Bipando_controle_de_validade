@@ -271,7 +271,8 @@ fun HomeScreen(
             onLogout = { viewModel.logout(context, onLogout) },
             onPaymentClick = onPaymentClick,
             onExportPdf = { viewModel.exportPdf(context) },
-            onExportExcel = { viewModel.exportExcel(context) }
+            onExportExcel = { viewModel.exportExcel(context) },
+            onDismissTrialBanner = viewModel::dismissTrialBanner
         )
 
 
@@ -326,14 +327,14 @@ fun HomeScreenContent(
     onLogout: () -> Unit,
     onPaymentClick: (Boolean) -> Unit,
     onExportPdf: () -> Unit,
-    onExportExcel: () -> Unit
+    onExportExcel: () -> Unit,
+    onDismissTrialBanner: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showCategoryDialog by remember { mutableStateOf(false) }
     var deleteDialogProducts by remember { mutableStateOf<Pair<List<Product>, String>?>(null) }
     val removingProductUuids = remember { mutableStateListOf<String>() }
-    var trialBannerDismissed by remember { mutableStateOf(false) }
     var showWelcomeDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.isTrialActive, state.userName) {
@@ -500,12 +501,12 @@ fun HomeScreenContent(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = 0.9.dp, bottom = totalBottomPadding)
                 ) {
-                    if (state.isTrialActive && state.trialDaysRemaining <= 7 && !state.isPremium && !trialBannerDismissed) {
+                    if (state.isTrialActive && state.trialDaysRemaining <= 7 && !state.isPremium && !state.isTrialBannerDismissed) {
                         item {
                             TrialWarningBanner(
                                 daysRemaining = state.trialDaysRemaining,
                                 onPaymentClick = { onPaymentClick(false) },
-                                onDismiss = { trialBannerDismissed = true }
+                                onDismiss = onDismissTrialBanner
                             )
                         }
                     }

@@ -68,8 +68,14 @@ class ProfileViewModel(
     }
 
     private fun observeGroupChanges() {
-        groupRepository.getLocalGroupFlow().onEach { group ->
-            _uiState.update { it.copy(groupId = group?.groupId ?: "") }
+        groupRepository.getLocalGroupsFlow().onEach { groups ->
+            val currentGroupId = _uiState.value.groupId
+            if (currentGroupId.isNotEmpty()) {
+                val groupExists = groups.any { it.groupId == currentGroupId }
+                if (!groupExists) {
+                    _uiState.update { it.copy(groupId = "") }
+                }
+            }
         }.launchIn(viewModelScope)
     }
 
@@ -120,6 +126,10 @@ class ProfileViewModel(
         val daysRemaining = com.rogger.bp.domain.policy.AccessPolicy.getTrialDaysRemaining(trialEndsAt)
         val hasUnlimited = com.rogger.bp.domain.policy.AccessPolicy.hasUnlimitedAccess(isPremium, trialEndsAt)
 
+        val workMode = SharedPreferencesManager.getWorkMode(context)
+        val activeGroupId = SharedPreferencesManager.getActiveGroupId(context)
+        val effectiveGroupId = if (workMode == 1) activeGroupId else ""
+
         _uiState.update {
             it.copy(
                 userUid = userId,
@@ -140,7 +150,8 @@ class ProfileViewModel(
                 soundType = soundType,
                 soundName = soundName,
                 soundUri = soundUri,
-                datePickerType = datePickerType
+                datePickerType = datePickerType,
+                groupId = effectiveGroupId
             )
         }
 

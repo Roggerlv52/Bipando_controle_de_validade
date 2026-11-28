@@ -31,6 +31,7 @@ fun BipandoTextField(
     label: String,
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
+    onLeadingIconClick: (() -> Unit)? = null,
     isPasswordField: Boolean = false,
     errorMessage: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text
@@ -42,7 +43,17 @@ fun BipandoTextField(
         onValueChange = onValueChange,
         label = { Text(label) },
         modifier = modifier.fillMaxWidth(),
-        leadingIcon = leadingIcon?.let { { Icon(it, contentDescription = null) } },
+        leadingIcon = leadingIcon?.let { iconVector ->
+            {
+                if (onLeadingIconClick != null) {
+                    IconButton(onClick = onLeadingIconClick) {
+                        Icon(iconVector, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                } else {
+                    Icon(iconVector, contentDescription = null)
+                }
+            }
+        },
         trailingIcon = if (isPasswordField) {
             {
                 val icon = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff

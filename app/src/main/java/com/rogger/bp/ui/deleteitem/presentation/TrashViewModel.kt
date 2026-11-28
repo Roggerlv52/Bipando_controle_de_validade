@@ -33,25 +33,46 @@ class TrashViewModel(
 
     init {
         loadTrash()
-        observeUserRole()
     }
 
-    private fun observeUserRole() {
+    fun updateUserRole(context: Context) {
+        val workMode = SharedPreferencesManager.getWorkMode(context)
+        val activeGroupId = SharedPreferencesManager.getActiveGroupId(context)
+
+        if (workMode == 0 || activeGroupId.isNullOrEmpty()) {
+            _uiState.update { it.copy(userRole = "Admin") }
+            return
+        }
+
+        val cachedRole = SharedPreferencesManager.getCachedRole(context, activeGroupId)
+        if (cachedRole != null) {
+            _uiState.update { it.copy(userRole = cachedRole) }
+        } else {
+            _uiState.update { it.copy(userRole = "Reader") }
+        }
+
         viewModelScope.launch {
-            groupRepository.getLocalGroupFlow().collect { group ->
-                if (group != null) {
-                    val members = groupRepository.fetchMembers(group.groupId).getOrNull()
-                    val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
-                    val role = members?.find { it.userId == currentUser?.uid }?.role ?: "Admin"
-                    _uiState.update { it.copy(userRole = role) }
-                } else {
-                    _uiState.update { it.copy(userRole = "Admin") }
-                }
+            val activeGroup = groupRepository.getGroupById(activeGroupId)
+            val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            if (activeGroup != null && currentUser != null && activeGroup.adminId == currentUser.uid) {
+                SharedPreferencesManager.setCachedRole(context, activeGroupId, "Admin")
+                _uiState.update { it.copy(userRole = "Admin") }
+                return@launch
             }
+
+            val members = groupRepository.fetchMembers(activeGroupId).getOrNull() ?: emptyList()
+            val role = members.find { it.userId == currentUser?.uid }?.role ?: "Reader"
+            SharedPreferencesManager.setCachedRole(context, activeGroupId, role)
+            _uiState.update { it.copy(userRole = role) }
         }
     }
-    
+
     fun checkAndCleanOldItems(context: Context) {
+        val role = _uiState.value.userRole
+        if (!role.equals("Admin", ignoreCase = true) && !role.equals("Editor", ignoreCase = true)) {
+            return
+        }
+
         val isPremium = SharedPreferencesManager.isPremium(context)
         if (isPremium) return
 
@@ -68,11 +89,9 @@ class TrashViewModel(
     private fun loadTrash() {
         _uiState.update { it.copy(isLoading = true) }
         
-        // 1. Sincroniza do Firebase (opcional, mas bom para consistência)
+        // 1. Sincroniza do Firebase
         deleteItemRepository.fetchItemDeleted(object : DeleteItemCallback {
-            override fun onSuccess(items: List<PostProduct>?) {
-                // O repository/datasource poderia atualizar o cache aqui se necessário
-            }
+            override fun onSuccess(items: List<PostProduct>?) {}
             override fun onFailure(message: String) {
                 _uiState.update { it.copy(errorMessage = message) }
             }
@@ -94,11 +113,6 @@ class TrashViewModel(
     }
 
     fun restoreItem(product: Product) {
-        if (_uiState.value.userRole != "Admin" && _uiState.value.userRole != "Editor") {
-            _uiState.update { it.copy(errorMessage = "Apenas Administradores ou Editores podem restaurar produtos.") }
-            return
-        }
-
         deleteItemRepository.restore(product.toData(), object : DeleteItemCallback {
             override fun onSuccess(items: List<PostProduct>?) {}
             override fun onFailure(message: String) {
@@ -109,7 +123,8 @@ class TrashViewModel(
     }
 
     fun deletePermanently(product: Product) {
-        if (_uiState.value.userRole != "Admin" && _uiState.value.userRole != "Editor") {
+        val role = _uiState.value.userRole
+        if (!role.equals("Admin", ignoreCase = true) && !role.equals("Editor", ignoreCase = true)) {
             _uiState.update { it.copy(errorMessage = "Apenas Administradores ou Editores podem excluir permanentemente.") }
             return
         }

@@ -49,7 +49,6 @@ class EditProductViewModel(
     val uiState: StateFlow<EditProductState> = _uiState.asStateFlow()
 
     init {
-        observeUserRole()
         syncCategories()
     }
 
@@ -62,18 +61,35 @@ class EditProductViewModel(
         }, workMode = workMode)
     }
 
-    private fun observeUserRole() {
+    fun updateUserRole(context: Context) {
+        val workMode = SharedPreferencesManager.getWorkMode(context)
+        val activeGroupId = SharedPreferencesManager.getActiveGroupId(context)
+
+        if (workMode == 0 || activeGroupId.isNullOrEmpty()) {
+            _uiState.update { it.copy(userRole = "Admin") }
+            return
+        }
+
+        val cached = SharedPreferencesManager.getCachedRole(context, activeGroupId)
+        if (cached != null) {
+            _uiState.update { it.copy(userRole = cached) }
+        } else {
+            _uiState.update { it.copy(userRole = "Reader") }
+        }
+
         viewModelScope.launch {
-            groupRepository.getLocalGroupFlow().collect { group ->
-                if (group != null) {
-                    val members = groupRepository.fetchMembers(group.groupId).getOrNull()
-                    val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
-                    val role = members?.find { it.userId == currentUser?.uid }?.role ?: "Admin"
-                    _uiState.update { it.copy(userRole = role) }
-                } else {
-                    _uiState.update { it.copy(userRole = "Admin") }
-                }
+            val activeGroup = groupRepository.getGroupById(activeGroupId)
+            val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            if (activeGroup != null && currentUser != null && activeGroup.adminId == currentUser.uid) {
+                SharedPreferencesManager.setCachedRole(context, activeGroupId, "Admin")
+                _uiState.update { it.copy(userRole = "Admin") }
+                return@launch
             }
+
+            val members = groupRepository.fetchMembers(activeGroupId).getOrNull() ?: emptyList()
+            val role = members.find { it.userId == currentUser?.uid }?.role ?: "Reader"
+            SharedPreferencesManager.setCachedRole(context, activeGroupId, role)
+            _uiState.update { it.copy(userRole = role) }
         }
     }
 

@@ -95,6 +95,7 @@ fun EditProductScreen(
     }
 
     LaunchedEffect(productUuid) {
+        viewModel.updateUserRole(context)
         viewModel.loadProduct(productUuid)
     }
 

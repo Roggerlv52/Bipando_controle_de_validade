@@ -38,6 +38,10 @@ fun TrashScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(Unit) {
+        viewModel.updateUserRole(context)
+    }
+
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let {
             snackbarHostState.showSnackbar(it)
@@ -92,6 +96,7 @@ fun TrashScreen(
                     ) { product ->
                         TrashItem(
                             product = product,
+                            userRole = state.userRole,
                             onRestore = { viewModel.restoreItem(product) },
                             onDeletePermanently = { viewModel.deletePermanently(product) }
                         )
@@ -109,6 +114,7 @@ fun TrashScreen(
 @Composable
 fun TrashItem(
     product: Product,
+    userRole: String = "Admin",
     onRestore: () -> Unit,
     onDeletePermanently: () -> Unit
 ) {
@@ -116,23 +122,34 @@ fun TrashItem(
     var showRestoreConfirm by remember { mutableStateOf(false) }
     var isRemoving by remember { mutableStateOf(false) }
 
+    val isReader = !userRole.equals("Admin", ignoreCase = true) && !userRole.equals("Editor", ignoreCase = true)
+
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.trash_delete_permanently_title)) },
-            text = { Text(stringResource(R.string.trash_delete_permanently_msg, product.name)) },
+            text = {
+                Text(
+                    if (isReader) stringResource(R.string.trash_reader_delete_permission_msg)
+                    else stringResource(R.string.trash_delete_permanently_msg, product.name)
+                )
+            },
             confirmButton = {
-                Button(
-                    onClick = {
-                        isRemoving = true
-                        onDeletePermanently()
-                        showDeleteConfirm = false
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text(stringResource(R.string.trash_delete_button)) }
+                if (!isReader) {
+                    Button(
+                        onClick = {
+                            isRemoving = true
+                            onDeletePermanently()
+                            showDeleteConfirm = false
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) { Text(stringResource(R.string.trash_delete_button)) }
+                }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.trash_cancel_button)) }
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(if (isReader) stringResource(R.string.cd_close) else stringResource(R.string.trash_cancel_button))
+                }
             },
             shape = RoundedCornerShape(16.dp),
             containerColor = MaterialTheme.colorScheme.surface,
@@ -145,7 +162,8 @@ fun TrashItem(
         AlertDialog(
             onDismissRequest = { showRestoreConfirm = false },
             title = { Text(stringResource(R.string.trash_restore_title)) },
-            text = { Text(stringResource(R.string.trash_restore_msg, product.name)) },
+            text = { Text(stringResource(R.string.trash_restore_msg,
+                product.name)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -204,7 +222,8 @@ fun TrashItem(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = stringResource(R.string.trash_expiration_prefix, TimeFormatter.formatTimestamp(product.timestamp)),
+                        text = stringResource(R.string.trash_expiration_prefix,
+                            TimeFormatter.formatTimestamp(product.timestamp)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

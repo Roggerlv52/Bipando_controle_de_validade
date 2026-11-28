@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -82,6 +83,7 @@ fun GroupsScreen(
     var showCreateGroupDialog by remember { mutableStateOf(false) }
     var groupToEdit by remember { mutableStateOf<PostGroup?>(null) }
     var groupToLeave by remember { mutableStateOf<PostGroup?>(null) }
+    var showQrScannerDialog by remember { mutableStateOf(false) }
 
     var memberToManage by remember { mutableStateOf<Pair<String, GroupMember>?>(null) }
     var expandedGroupId by remember { mutableStateOf<String?>(null) }
@@ -110,6 +112,16 @@ fun GroupsScreen(
         )
     }
 
+    if (showQrScannerDialog) {
+        com.rogger.bp.ui.groups.view.componentes.OpenCameraQr(
+            onCodeScanned = { scannedCode ->
+                newUserCode = scannedCode.trim().take(8).uppercase()
+                showQrScannerDialog = false
+            },
+            onDismiss = { showQrScannerDialog = false }
+        )
+    }
+
     groupToInvite?.let { group ->
         AlertDialog(
             onDismissRequest = {
@@ -125,7 +137,8 @@ fun GroupsScreen(
                         value = newUserCode,
                         onValueChange = { newUserCode = it },
                         label = stringResource(R.string.group_user_code_label),
-                        leadingIcon = Icons.Default.Person
+                        leadingIcon = Icons.Default.QrCode2,
+                        onLeadingIconClick = { showQrScannerDialog = true }
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(stringResource(R.string.group_permission_label), fontWeight = FontWeight.Bold)

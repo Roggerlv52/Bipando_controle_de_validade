@@ -371,6 +371,9 @@
     <string name="group_invite_title">Invitar a %1$s</string>
     <string name="group_invite_desc">El usuario invitado podrá colaborar en la lista del grupo %1$s.</string>
     <string name="group_user_code_label">Código de 8 dígitos de Usuario</string>
+    <string name="group_scan_qr_title">Escanear código QR</string>
+    <string name="group_camera_permission_required">Se requiere permiso de cámara para escanear el código QR del usuario.</string>
+    <string name="group_grant_permission">Conceder Permiso</string>
     <string name="group_permission_label">Permiso:</string>
     <string name="group_editor_desc">Puede añadir, editar y eliminar permanentemente.</string>
     <string name="group_reader_desc">Puede añadir y editar (excepto eliminación permanente).</string>
@@ -455,6 +458,7 @@
     <string name="trash_empty_message">Tu papelera está vacía</string>
     <string name="trash_delete_permanently_title">Eliminar Definitivamente</string>
     <string name="trash_delete_permanently_msg">Esta acción no se puede deshacer. ¿Deseas eliminar \"%1$s\" para siempre?</string>
+    <string name="trash_reader_delete_permission_msg">Solo los Administradores o Editores pueden eliminar productos definitivamente.</string>
     <string name="trash_restore_title">Restaurar Producto</string>
     <string name="trash_restore_msg">¿Deseas devolver \"%1$s\" a tu lista de productos?</string>
     <string name="trash_delete_button">Eliminar</string>
