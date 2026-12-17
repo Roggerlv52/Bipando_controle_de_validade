@@ -37,7 +37,7 @@ fun DrawerItem(
                 Text(text = label)
                 if (count > 0) {
                     Badge(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
-                        Text(text = if (count > 99) "99+" else count.toString())
+                        Text(text = count.toString())
                     }
                 }
             }

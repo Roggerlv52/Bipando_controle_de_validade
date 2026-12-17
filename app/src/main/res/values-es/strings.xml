@@ -436,11 +436,12 @@
     <string name="profile_trial_active_subtitle">Registro ilimitado de productos por código de barras</string>
     <string name="profile_view_premium_plans">Ver Planes Premium</string>
     <!-- Category Instruction BottomSheet -->
+    <string name="menu_rate_app">Calificar aplicación</string>
     <string name="category_instruction_title">Organiza tus Productos por Categoría</string>
     <string name="category_instruction_subtitle">Sigue los pasos a continuación para empezar a escanear:</string>
-    <string name="category_instruction_step_1">1. Toca el botón \"+\" en la parte superior de la pantalla para crear tu primera categoría (ej.: Congelados, Lácteos, Frutas y Verduras, Panadería, etc.).</string>
-    <string name="category_instruction_step_2">2. Vuelve a la pantalla de inicio, toca el botón de agregar y selecciona la categoría creada.</string>
-    <string name="category_instruction_step_3">3. ¡Listo! Ahora ya puedes escanear y agregar tus productos fácilmente.</string>
+    <string name="category_instruction_step_1"> Toca el botón \"+\" en la parte superior de la pantalla para crear tu primera categoría (ej.: Congelados, Lácteos, Frutas y Verduras, Panadería, etc.).</string>
+    <string name="category_instruction_step_2"> Vuelve a la pantalla de inicio, toca el botón de agregar y selecciona la categoría creada.</string>
+    <string name="category_instruction_step_3"> Listo! Ahora ya puedes escanear y agregar tus productos fácilmente.</string>
     <string name="category_instruction_button">Crear Categoría Ahora</string>
 
     <!-- Category Image Selection -->

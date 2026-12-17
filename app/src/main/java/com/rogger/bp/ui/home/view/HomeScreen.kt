@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +23,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -179,70 +182,85 @@ fun HomeScreen(
                 modifier = Modifier.width(300.dp), // Define uma largura fixa menor para aumentar a margem à direita
                 windowInsets = WindowInsets(0, 0, 0, 0) // Remove insets para o header encostar no topo
             ) {
-                DrawerHeader(state = state)
-                Spacer(modifier = Modifier.height(8.dp))
-                DrawerItem(
-                    label = stringResource(R.string.menu_home),
-                    icon = Icons.Default.Home,
-                    count = state.activeCount,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        if (state.categoryFilterName != null || state.isSearchActive) {
-                            viewModel.toggleSearch(false)
-                            viewModel.fetchProducts(null, null)
+                Column(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    DrawerHeader(state = state)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    DrawerItem(
+                        label = stringResource(R.string.menu_home),
+                        icon = Icons.Default.Home,
+                        count = state.activeCount,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            if (state.categoryFilterName != null || state.isSearchActive) {
+                                viewModel.toggleSearch(false)
+                                viewModel.fetchProducts(null, null)
+                            }
                         }
-                    }
-                )
-                DrawerItem(
-                    label = stringResource(R.string.category),
-                    icon = Icons.Default.Category,
-                    count = state.categoryCount,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        onCategoryClick()
-                    }
-                )
-                DrawerItem(
-                    label = stringResource(R.string.menu_profile),
-                    icon = Icons.Default.Person,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        onProfileClick()
-                    }
-                )
-                DrawerItem(
-                    label = stringResource(R.string.menu_premium),
-                    icon = Icons.Default.Star,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        onPaymentClick(false)
-                    }
-                )
-                DrawerItem(
-                    label = stringResource(R.string.menu_groups),
-                    icon = Icons.Default.Group,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        navController.navigate(Routes.GROUPS) { launchSingleTop = true }
-                    }
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                DrawerItem(
-                    label = stringResource(R.string.menu_share_app),
-                    icon = Icons.Default.Share,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        ShareUtil.shareApp(context)
-                    }
-                )
-                DrawerItem(
-                    label = stringResource(R.string.menu_support),
-                    icon = Icons.Default.Email,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        abrirSuporteEmail(context)
-                    }
-                )
+                    )
+                    DrawerItem(
+                        label = stringResource(R.string.category),
+                        icon = Icons.Default.Category,
+                        count = state.categoryCount,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            onCategoryClick()
+                        }
+                    )
+                    DrawerItem(
+                        label = stringResource(R.string.menu_profile),
+                        icon = Icons.Default.Person,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            onProfileClick()
+                        }
+                    )
+                    DrawerItem(
+                        label = stringResource(R.string.menu_premium),
+                        icon = Icons.Default.Star,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            onPaymentClick(false)
+                        }
+                    )
+                    DrawerItem(
+                        label = stringResource(R.string.menu_groups),
+                        icon = Icons.Default.Group,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            navController.navigate(Routes.GROUPS) { launchSingleTop = true }
+                        }
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    DrawerItem(
+                        label = stringResource(R.string.menu_share_app),
+                        icon = Icons.Default.Share,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            ShareUtil.shareApp(context)
+                        }
+                    )
+                    DrawerItem(
+                        label = stringResource(R.string.menu_support),
+                        icon = Icons.Default.Email,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            abrirSuporteEmail(context)
+                        }
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    DrawerItem(
+                        label = stringResource(R.string.menu_rate_app),
+                        icon = Icons.Default.Star,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            ShareUtil.rateApp(context)
+                        }
+                    )
+                }
             }
         }
     ) {

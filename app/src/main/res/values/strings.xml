@@ -439,11 +439,12 @@ mais você pode criar uma conta fazendo login com o Google novamente.\n &#8226; 
     <string name="cd_collapse">Recolher</string>
 
     <!-- Category Instruction BottomSheet -->
+    <string name="menu_rate_app">Avaliar o app</string>
     <string name="category_instruction_title">Organize seus Produtos por Categoria</string>
     <string name="category_instruction_subtitle">Siga os passos abaixo para começar a escanear:</string>
-    <string name="category_instruction_step_1">1. Toque no botão \"+\" no topo da tela para criar sua primeira categoria (ex.: Congelados, Laticínios, Hortifrúti, Padaria, etc.).</string>
-    <string name="category_instruction_step_2">2. Volte para a tela inicial, toque no botão de adicionar e selecione a categoria criada.</string>
-    <string name="category_instruction_step_3">3. Pronto! Agora você já pode escanear e adicionar seus produtos facilmente.</string>
+    <string name="category_instruction_step_1"> Toque no botão \"+\" no topo da tela para criar sua primeira categoria (ex.: Congelados, Laticínios, Hortifrúti, Padaria, etc.).</string>
+    <string name="category_instruction_step_2"> Volte para a tela inicial, toque no botão de adicionar e selecione a categoria criada.</string>
+    <string name="category_instruction_step_3"> Pronto! Agora você já pode escanear e adicionar seus produtos facilmente.</string>
     <string name="category_instruction_button">Criar Categoria Agora</string>
 
     <!-- Category Dialogs -->

@@ -33,4 +33,13 @@ object ShareUtil {
             )
         )
     }
+
+    fun rateApp(context: Context) {
+        val packageName = context.packageName
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$packageName")))
+        } catch (_: android.content.ActivityNotFoundException) {
+            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=$packageName")))
+        }
+    }
 }

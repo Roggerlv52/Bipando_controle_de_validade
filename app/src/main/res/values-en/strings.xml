@@ -438,11 +438,12 @@ lost and when you create your account again using the same email, you will need 
     <string name="profile_view_premium_plans">View Premium Plans</string>
 
     <!-- Category Instruction BottomSheet -->
+    <string name="menu_rate_app">Rate app</string>
     <string name="category_instruction_title">Organize Your Products by Category</string>
     <string name="category_instruction_subtitle">Follow the steps below to start scanning:</string>
-    <string name="category_instruction_step_1">1. Tap the \"+\" button at the top of the screen to create your first category (e.g., Frozen, Dairy, Produce, Bakery, etc.).</string>
-    <string name="category_instruction_step_2">2. Return to the home screen, tap the add button, and select the created category.</string>
-    <string name="category_instruction_step_3">3. Ready! Now you can easily scan and add your products.</string>
+    <string name="category_instruction_step_1"> Tap the \"+\" button at the top of the screen to create your first category (e.g., Frozen, Dairy, Produce, Bakery, etc.).</string>
+    <string name="category_instruction_step_2"> Return to the home screen, tap the add button, and select the created category.</string>
+    <string name="category_instruction_step_3"> Ready! Now you can easily scan and add your products.</string>
     <string name="category_instruction_button">Create Category Now</string>
 
     <!-- Category Image Selection -->
