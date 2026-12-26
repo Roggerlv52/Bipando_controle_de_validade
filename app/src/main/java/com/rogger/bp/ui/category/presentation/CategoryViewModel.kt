@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 
 import com.rogger.bp.ui.commun.SharedPreferencesManager
 import android.content.Context
+import com.rogger.bp.R
 
 data class CategoryState(
     val categories: List<Category> = emptyList(),
@@ -76,10 +77,10 @@ class CategoryViewModel(
         _uiState.update { it.copy(isLoading = true) }
         categoryRepository.create(postCategory, object : CategoryCallback {
             override fun onSuccess(category: PostCategory) {
-                _uiState.update { it.copy(isLoading = false, successMessage = "Categoria salva!") }
+                _uiState.update { it.copy(isLoading = false, successMessage = context.getString(R.string.category_saved_success)) }
             }
             override fun onAlreadyExists(category: PostCategory) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = "Categoria já existe") }
+                _uiState.update { it.copy(isLoading = false, errorMessage = context.getString(R.string.category_already_exists)) }
             }
             override fun onFailure(message: String) {
                 _uiState.update { it.copy(isLoading = false, errorMessage = message) }
@@ -113,10 +114,10 @@ class CategoryViewModel(
         _uiState.update { it.copy(isLoading = true) }
         categoryRepository.update(postCategory, object : CategoryCallback {
             override fun onSuccess(category: PostCategory) {
-                _uiState.update { it.copy(isLoading = false, successMessage = "Categoria atualizada!") }
+                _uiState.update { it.copy(isLoading = false, successMessage = context.getString(R.string.category_updated_success)) }
             }
             override fun onAlreadyExists(category: PostCategory) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = "Nome de categoria já existe") }
+                _uiState.update { it.copy(isLoading = false, errorMessage = context.getString(R.string.category_name_already_exists)) }
             }
             override fun onFailure(message: String) {
                 _uiState.update { it.copy(isLoading = false, errorMessage = message) }

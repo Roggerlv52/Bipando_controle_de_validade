@@ -175,7 +175,7 @@ fun GroupsScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        viewModel.sendInvitation(group.groupId, newUserCode, selectedRole)
+                        viewModel.sendInvitation(context, group.groupId, newUserCode, selectedRole)
                     },
                     enabled = !state.isLoading
                 ) {
@@ -215,7 +215,7 @@ fun GroupsScreen(
             },
             confirmButton = {
                 Button(onClick = {
-                    viewModel.renameGroup(group.groupId, newName)
+                    viewModel.renameGroup(context, group.groupId, newName)
                     groupToEdit = null
                 }) {
                     Text(stringResource(R.string.save_changes_button))
@@ -275,6 +275,7 @@ fun GroupsScreen(
                         Button(
                             onClick = {
                                 viewModel.updateMemberRole(
+                                    context,
                                     groupId,
                                     member.id,
                                     if (member.role == "Editor") "Reader" else "Editor"
@@ -290,7 +291,7 @@ fun GroupsScreen(
 
                         Button(
                             onClick = {
-                                viewModel.removeMember(groupId, member.id)
+                                viewModel.removeMember(context, groupId, member.id)
                                 memberToManage = null
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -406,7 +407,7 @@ fun GroupsScreen(
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = state.isLoading,
-            onRefresh = { viewModel.refreshGroups() },
+            onRefresh = { viewModel.refreshGroups(context) },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -503,7 +504,7 @@ fun GroupsScreen(
                                 style = MaterialTheme.typography.bodyLarge
                             )
                             Spacer(modifier = Modifier.height(24.dp))
-                            Button(onClick = { viewModel.refreshGroups() }) {
+                            Button(onClick = { viewModel.refreshGroups(context) }) {
                                 Text(stringResource(R.string.group_try_again))
                             }
                         } else {

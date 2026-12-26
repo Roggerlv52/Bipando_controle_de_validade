@@ -128,9 +128,14 @@ class AddProductViewModel(
     }
 
     private fun fetchFromOpenFoodFacts(barcode: String) {
+        // EAN-8, UPC-A, EAN-13
+        val barcodeRegex = Regex("""^([0-9]{8}|[0-9]{12}|[0-9]{13})$""")
+        if (!barcodeRegex.matches(barcode)) {
+            return
+        }
         viewModelScope.launch {
+
             val product = openFoodFactsRepository.fetchProduct(barcode)
-            
             // Verifica se ainda estamos interessados neste barcode
             if (_uiState.value.barcode != barcode) return@launch
 
@@ -155,11 +160,11 @@ class AddProductViewModel(
     fun saveProduct() {
         val state = _uiState.value
         if (state.name.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Nome do produto é obrigatório") }
+            _uiState.update { it.copy(errorMessage = context.getString(R.string.error_product_name_required)) }
             return
         }
         if (state.category == null) {
-            _uiState.update { it.copy(errorMessage = "Selecione uma categoria") }
+            _uiState.update { it.copy(errorMessage = context.getString(R.string.error_category_required)) }
             return
         }
 

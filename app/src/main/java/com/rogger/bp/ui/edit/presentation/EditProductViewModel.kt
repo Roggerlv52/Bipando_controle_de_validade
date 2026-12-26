@@ -16,6 +16,7 @@ import com.rogger.bp.data.model.PostCategory
 import com.rogger.bp.ui.commun.AnalyticsManager
 import com.rogger.bp.ui.commun.SharedPreferencesManager
 import android.content.Context
+import com.rogger.bp.R
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -117,7 +118,7 @@ class EditProductViewModel(
                         )
                     }
                 } else {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "Produto não encontrado") }
+                    _uiState.update { it.copy(isLoading = false, errorMessage = context.getString(R.string.product_not_found)) }
                 }
             }
         }
@@ -135,7 +136,7 @@ class EditProductViewModel(
         val originalProduct = state.product ?: return
 
         if (state.name.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Nome do produto é obrigatório") }
+            _uiState.update { it.copy(errorMessage = context.getString(R.string.error_product_name_required)) }
             return
         }
 
@@ -165,13 +166,13 @@ class EditProductViewModel(
         val state = _uiState.value
         // ✅ Correção: Apenas Admins e Editores podem apagar.
         if (state.userRole != "Admin" && state.userRole != "Editor") {
-            _uiState.update { it.copy(errorMessage = "Apenas Administradores ou Editores podem mover produtos para a lixeira.") }
+            _uiState.update { it.copy(errorMessage = context.getString(R.string.trash_reader_delete_permission_msg)) }
             return
         }
         
         val product = state.product
         if (product == null) {
-            _uiState.update { it.copy(errorMessage = "Erro: Produto não carregado") }
+            _uiState.update { it.copy(errorMessage = context.getString(R.string.toast_product_not_loaded)) }
             return
         }
 

@@ -16,6 +16,7 @@ import java.util.*
 import com.rogger.bp.data.dao.ProductDao
 import androidx.lifecycle.asFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.rogger.bp.R
 
 data class GroupMember(
     val id: String = "",
@@ -57,7 +58,6 @@ class GroupsViewModel(
     private val countJobs = mutableMapOf<String, kotlinx.coroutines.Job>()
 
     init {
-        loadInitialData()
         observeGroups()
         observeInvitations()
     }
@@ -79,10 +79,6 @@ class GroupsViewModel(
     private fun observeGroups() {
         groupRepository.getLocalGroupsFlow().onEach { groups ->
             val currentUser = authRepository.getCurrentUser()
-            // Ordenar: 
-            // 1. isDefault (true primeiro)
-            // 2. adminId == currentUser.uuid (meu grupo padrão primeiro)
-            // 3. name
             val sortedGroups = groups.sortedWith(
                 compareByDescending<PostGroup> { it.isDefault }
                     .thenByDescending { it.adminId == currentUser?.uuid }
@@ -98,7 +94,6 @@ class GroupsViewModel(
                     groups = sortedGroups
                 )
             }
-            // Fetch members and count for each group
             sortedGroups.forEach { group ->
                 fetchMembers(group.groupId)
                 observeCountForGroup(group.groupId)
@@ -133,7 +128,7 @@ class GroupsViewModel(
         }
     }
 
-    private fun loadInitialData() {
+    private fun loadInitialData(context: Context) {
         val user = authRepository.getCurrentUser()
         if (user == null) {
             _uiState.update { it.copy(isLoading = false) }
@@ -151,32 +146,30 @@ class GroupsViewModel(
         }
         
         viewModelScope.launch {
-            // Garante que o grupo padrão existe (importante para novos dispositivos)
             val ensureResult = groupRepository.ensureUserGroupExists(userId, user.name, user.photoUri?.toString() ?: "")
             
             if (ensureResult.isSuccess) {
-                // A migração local "" -> homeGroupId agora é feita internamente pelo Repositório
-
                 val syncResult = groupRepository.syncUserGroup(userId)
                 if (syncResult.isFailure) {
-                    _uiState.update { it.copy(error = "Falha ao sincronizar grupos: ${syncResult.exceptionOrNull()?.message}") }
+                    _uiState.update { it.copy(error = context.getString(R.string.group_sync_error, syncResult.exceptionOrNull()?.message ?: "")) }
                 }
             } else {
-                _uiState.update { it.copy(error = "Erro ao validar sua conta: ${ensureResult.exceptionOrNull()?.message}") }
+                _uiState.update { it.copy(error = context.getString(R.string.group_validate_account_error, ensureResult.exceptionOrNull()?.message ?: "")) }
             }
             
             _uiState.update { it.copy(isLoading = false) }
         }
     }
 
-    fun refreshGroups() {
-        loadInitialData()
+    fun refreshGroups(context: Context) {
+        loadInitialData(context)
     }
 
     fun loadWorkMode(context: Context) {
         val mode = SharedPreferencesManager.getWorkMode(context)
         val activeGroupId = SharedPreferencesManager.getActiveGroupId(context)
         _uiState.update { it.copy(workMode = mode, groupId = activeGroupId) }
+        loadInitialData(context)
     }
 
     fun onWorkModeChange(context: Context, mode: Int, groupId: String = "") {
@@ -189,13 +182,13 @@ class GroupsViewModel(
 
     fun createGroup(context: Context, name: String) {
         if (name.isBlank()) {
-            _uiState.update { it.copy(error = "O nome do grupo não pode estar vazio") }
+            _uiState.update { it.copy(error = context.getString(R.string.group_name_empty_error)) }
             return
         }
         
         val user = authRepository.getCurrentUser()
         if (user == null) {
-            _uiState.update { it.copy(error = "Usuário não autenticado") }
+            _uiState.update { it.copy(error = context.getString(R.string.group_unauthenticated_error)) }
             return
         }
 
@@ -224,7 +217,6 @@ class GroupsViewModel(
             val result = groupRepository.createGroup(newGroup, adminMember)
             if (result.isSuccess) {
                 AnalyticsManager.logGroupCreated()
-                // Tenta sincronizar dados do usuário para o novo grupo criado
                 groupRepository.syncUserToGroup(user.uuid, groupId)
 
                 SharedPreferencesManager.setWorkMode(context, 1)
@@ -266,7 +258,7 @@ class GroupsViewModel(
         }
     }
 
-    fun sendInvitation(groupId: String, targetCode: String, role: String) {
+    fun sendInvitation(context: Context, groupId: String, targetCode: String, role: String) {
         if (targetCode.isBlank()) return
         val user = authRepository.getCurrentUser() ?: return
         val currentState = _uiState.value
@@ -277,7 +269,7 @@ class GroupsViewModel(
         val userRoleInGroup = if (isGroupAdmin) "Admin" else (members.find { it.id == user.uuid }?.role ?: "Reader")
 
         if (!userRoleInGroup.equals("Admin", ignoreCase = true) && !userRoleInGroup.equals("Editor", ignoreCase = true)) {
-            _uiState.update { it.copy(error = "Apenas Administradores ou Editores podem enviar convites.") }
+            _uiState.update { it.copy(error = context.getString(R.string.group_invite_permission_error)) }
             return
         }
 
@@ -303,16 +295,15 @@ class GroupsViewModel(
                     val sendResult = groupRepository.sendInvitation(invitation)
                     if (sendResult.isSuccess) {
                         _uiState.update { it.copy(isLoading = false, error = null) }
-                        // Mostra uma mensagem de sucesso opcional se desejar
                     } else {
-                        val errorMsg = sendResult.exceptionOrNull()?.message ?: "Erro desconhecido ao enviar convite"
-                        _uiState.update { it.copy(isLoading = false, error = "Falha ao enviar: $errorMsg") }
+                        val errorMsg = sendResult.exceptionOrNull()?.message ?: context.getString(R.string.group_invite_unknown_error)
+                        _uiState.update { it.copy(isLoading = false, error = context.getString(R.string.group_invite_send_error, errorMsg)) }
                     }
                 }
             }
             
             result.onFailure {
-                _uiState.update { it.copy(isLoading = false, error = "Usuário não encontrado com este código") }
+                _uiState.update { it.copy(isLoading = false, error = context.getString(R.string.group_user_not_found_by_code)) }
             }
         }
     }
@@ -323,16 +314,15 @@ class GroupsViewModel(
             val result = groupRepository.respondInvitation(invitation, accept)
             result.onSuccess { joinedGroup ->
                 if (accept && joinedGroup != null) {
-                    // Ao aceitar, entra automaticamente no modo de grupo para o grupo novo
                     onWorkModeChange(context, 1, joinedGroup.groupId)
                 }
-                loadInitialData()
+                loadInitialData(context)
             }
             _uiState.update { it.copy(isLoading = false) }
         }
     }
 
-    fun updateMemberRole(groupId: String, memberId: String, newRole: String) {
+    fun updateMemberRole(context: Context, groupId: String, memberId: String, newRole: String) {
         val currentUser = authRepository.getCurrentUser() ?: return
         val currentGroup = _uiState.value.groups.find { it.groupId == groupId }
         val isGroupAdmin = currentGroup?.adminId == currentUser.uuid
@@ -340,7 +330,7 @@ class GroupsViewModel(
         val userRoleInGroup = if (isGroupAdmin) "Admin" else (members.find { it.id == currentUser.uuid }?.role ?: "Reader")
 
         if (!userRoleInGroup.equals("Admin", ignoreCase = true)) {
-            _uiState.update { it.copy(error = "Apenas Administradores podem alterar permissões de membros.") }
+            _uiState.update { it.copy(error = context.getString(R.string.group_admin_permission_role_error)) }
             return
         }
 
@@ -354,7 +344,7 @@ class GroupsViewModel(
         }
     }
 
-    fun removeMember(groupId: String, memberId: String) {
+    fun removeMember(context: Context, groupId: String, memberId: String) {
         val currentUser = authRepository.getCurrentUser() ?: return
         val currentGroup = _uiState.value.groups.find { it.groupId == groupId }
         val isGroupAdmin = currentGroup?.adminId == currentUser.uuid
@@ -362,7 +352,7 @@ class GroupsViewModel(
         val userRoleInGroup = if (isGroupAdmin) "Admin" else (members.find { it.id == currentUser.uuid }?.role ?: "Reader")
 
         if (!userRoleInGroup.equals("Admin", ignoreCase = true)) {
-            _uiState.update { it.copy(error = "Apenas Administradores podem remover membros do grupo.") }
+            _uiState.update { it.copy(error = context.getString(R.string.group_admin_permission_remove_error)) }
             return
         }
 
@@ -376,7 +366,7 @@ class GroupsViewModel(
         }
     }
 
-    fun renameGroup(groupId: String, newName: String) {
+    fun renameGroup(context: Context, groupId: String, newName: String) {
         if (newName.isBlank()) return
 
         val currentUser = authRepository.getCurrentUser() ?: return
@@ -386,7 +376,7 @@ class GroupsViewModel(
         val userRoleInGroup = if (isGroupAdmin) "Admin" else (members.find { it.id == currentUser.uuid }?.role ?: "Reader")
 
         if (!userRoleInGroup.equals("Admin", ignoreCase = true) && !userRoleInGroup.equals("Editor", ignoreCase = true)) {
-            _uiState.update { it.copy(error = "Apenas Administradores ou Editores podem renomear o grupo.") }
+            _uiState.update { it.copy(error = context.getString(R.string.group_admin_editor_rename_error)) }
             return
         }
 
@@ -402,14 +392,12 @@ class GroupsViewModel(
         
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            // Paramos os listeners ativos do grupo antes de sair/deletar para evitar PERMISSION_DENIED no Firestore
             com.rogger.bp.ui.commun.DependencyInjector.registerHomeRepository(context).stopListeningForProducts()
             com.rogger.bp.ui.commun.DependencyInjector.registerCategoryRepository(context).stopListeningForCategories()
             SharedPreferencesManager.clearCachedRole(context, groupId)
 
             val result = groupRepository.leaveGroup(user.uuid, groupId)
             if (result.isSuccess) {
-                // Limpa o cache local de produtos do grupo removido
                 val database = com.rogger.bp.data.database.BpDatabase.getDatabase(context)
                 database.productDao().clearProductsByGroup(groupId)
 
@@ -425,7 +413,7 @@ class GroupsViewModel(
                         SharedPreferencesManager.setActiveGroupId(context, "")
                     }
                 }
-                loadInitialData()
+                loadInitialData(context)
             } else {
                 _uiState.update { it.copy(error = result.exceptionOrNull()?.message) }
             }

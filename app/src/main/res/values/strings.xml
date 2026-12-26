@@ -512,6 +512,25 @@ mais você pode criar uma conta fazendo login com o Google novamente.\n &#8226; 
     <string name="trash_cd_delete">Excluir</string>
 
     <!-- In-App Update -->
+    <string name="group_sync_error">Falha ao sincronizar grupos: %1$s</string>
+    <string name="group_validate_account_error">Erro ao validar sua conta: %1$s</string>
+    <string name="group_name_empty_error">O nome do grupo não pode estar vazio</string>
+    <string name="group_unauthenticated_error">Usuário não autenticado</string>
+    <string name="group_invite_permission_error">Apenas Administradores ou Editores podem enviar convites.</string>
+    <string name="group_invite_send_error">Falha ao enviar: %1$s</string>
+    <string name="group_invite_unknown_error">Erro desconhecido ao enviar convite</string>
+    <string name="group_user_not_found_by_code">Usuário não encontrado com este código</string>
+    <string name="group_admin_permission_role_error">Apenas Administradores podem alterar permissões de membros.</string>
+    <string name="group_admin_permission_remove_error">Apenas Administradores podem remover membros do grupo.</string>
+    <string name="group_admin_editor_rename_error">Apenas Administradores ou Editores podem renomear o grupo.</string>
+    <string name="error_admin_editor_remove_items">Apenas Administradores ou Editores podem remover itens.</string>
+    <string name="product_not_found">Produto não encontrado</string>
+    <string name="category_saved_success">Categoria salva!</string>
+    <string name="category_already_exists">Categoria já existe</string>
+    <string name="category_updated_success">Categoria atualizada!</string>
+    <string name="category_name_already_exists">Nome de categoria já existe</string>
+    <string name="error_product_name_required">Nome do produto é obrigatório</string>
+    <string name="error_category_required">Selecione uma categoria</string>
     <string name="update_title">Nova versão disponível</string>
     <string name="update_message">Atualize o Bipando para ter as últimas melhorias e correções.</string>
     <string name="update_btn_now">Atualizar agora</string>

@@ -442,7 +442,29 @@
     <string name="category_instruction_step_1"> Toca el botón \"+\" en la parte superior de la pantalla para crear tu primera categoría (ej.: Congelados, Lácteos, Frutas y Verduras, Panadería, etc.).</string>
     <string name="category_instruction_step_2"> Vuelve a la pantalla de inicio, toca el botón de agregar y selecciona la categoría creada.</string>
     <string name="category_instruction_step_3"> Listo! Ahora ya puedes escanear y agregar tus productos fácilmente.</string>
+    <!-- Category Instruction BottomSheet -->
+    <string name="group_sync_error">Error al sincronizar grupos: %1$s</string>
+    <string name="group_validate_account_error">Error al validar tu cuenta: %1$s</string>
+    <string name="group_name_empty_error">El nombre del grupo no puede estar vacío</string>
+    <string name="group_unauthenticated_error">Usuario no autenticado</string>
+    <string name="group_invite_permission_error">Solo los Administradores o Editores pueden enviar invitaciones.</string>
+    <string name="group_invite_send_error">Error al enviar: %1$s</string>
+    <string name="group_invite_unknown_error">Error desconocido al enviar invitación</string>
+    <string name="group_user_not_found_by_code">Usuario no encontrado con este código</string>
+    <string name="group_admin_permission_role_error">Solo los Administradores pueden cambiar los permisos de los miembros.</string>
+    <string name="group_admin_permission_remove_error">Solo los Administradores pueden eliminar miembros del grupo.</string>
+    <string name="group_admin_editor_rename_error">Solo los Administradores o Editores pueden renombrar el grupo.</string>
+    <string name="error_admin_editor_remove_items">Solo los Administradores ou Editores pueden eliminar elementos.</string>
     <string name="category_instruction_button">Crear Categoría Ahora</string>
+
+    <string name="product_not_found">Producto no encontrado</string>
+    <string name="category_saved_success">¡Categoría guardada!</string>
+    <string name="category_already_exists">La categoría ya existe</string>
+    <string name="category_updated_success">¡Categoría actualizada!</string>
+    <string name="category_name_already_exists">El nombre de la categoría ya existe</string>
+
+    <string name="error_product_name_required">El nombre del producto es obligatorio</string>
+    <string name="error_category_required">Selecciona una categoría</string>
 
     <!-- Category Image Selection -->
     <string name="category_select_image_title">Elija una imagen para la categoría</string>

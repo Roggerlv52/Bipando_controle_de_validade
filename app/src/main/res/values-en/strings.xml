@@ -438,7 +438,26 @@ lost and when you create your account again using the same email, you will need 
     <string name="profile_view_premium_plans">View Premium Plans</string>
 
     <!-- Category Instruction BottomSheet -->
+    <string name="group_sync_error">Failed to sync groups: %1$s</string>
+    <string name="group_validate_account_error">Error validating your account: %1$s</string>
+    <string name="group_name_empty_error">Group name cannot be empty</string>
+    <string name="group_unauthenticated_error">User not authenticated</string>
+    <string name="group_invite_permission_error">Only Administrators or Editors can send invitations.</string>
+    <string name="group_invite_send_error">Failed to send: %1$s</string>
+    <string name="group_invite_unknown_error">Unknown error sending invitation</string>
+    <string name="group_user_not_found_by_code">User not found with this code</string>
+    <string name="group_admin_permission_role_error">Only Administrators can change member permissions.</string>
+    <string name="group_admin_permission_remove_error">Only Administrators can remove members from the group.</string>
+    <string name="group_admin_editor_rename_error">Only Administrators or Editors can rename the group.</string>
+    <string name="error_admin_editor_remove_items">Only Administrators or Editors can remove items.</string>
     <string name="menu_rate_app">Rate app</string>
+    <string name="product_not_found">Product not found</string>
+    <string name="category_saved_success">Category saved!</string>
+    <string name="category_already_exists">Category already exists</string>
+    <string name="category_updated_success">Category updated!</string>
+    <string name="category_name_already_exists">Category name already exists</string>
+    <string name="error_product_name_required">Product name is required</string>
+    <string name="error_category_required">Select a category</string>
     <string name="category_instruction_title">Organize Your Products by Category</string>
     <string name="category_instruction_subtitle">Follow the steps below to start scanning:</string>
     <string name="category_instruction_step_1"> Tap the \"+\" button at the top of the screen to create your first category (e.g., Frozen, Dairy, Produce, Bakery, etc.).</string>

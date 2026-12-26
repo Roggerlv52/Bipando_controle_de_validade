@@ -576,10 +576,10 @@ class HomeViewModel(
         ExcelExportHelper.exportToExcel(context, _uiState.value.products.map { it.toData() }, groupName)
     }
 
-    fun deleteProducts(products: List<Product>) {
+    fun deleteProducts(context: Context, products: List<Product>) {
         val currentState = _uiState.value
         if (currentState.userRole == "Reader") {
-            _uiState.update { it.copy(errorMessage = "Apenas Administradores ou Editores podem remover itens.") }
+            _uiState.update { it.copy(errorMessage = context.getString(R.string.error_admin_editor_remove_items)) }
             return
         }
 
