@@ -128,7 +128,12 @@ class AddProductViewModel(
     }
 
     private fun fetchFromOpenFoodFacts(barcode: String) {
+        val barcodeRegex = Regex("""^([0-9]{8}|[0-9]{12}|[0-9]{13})$""")
+        if (!barcodeRegex.matches(barcode)) {
+            return
+        }
         viewModelScope.launch {
+
             val product = openFoodFactsRepository.fetchProduct(barcode)
             
             // Verifica se ainda estamos interessados neste barcode

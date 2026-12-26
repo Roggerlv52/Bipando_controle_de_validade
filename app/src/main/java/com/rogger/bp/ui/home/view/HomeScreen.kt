@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.WorkspacePremium
 import com.rogger.bp.ui.commun.SharedPreferencesManager
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
@@ -73,8 +74,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -220,7 +224,7 @@ fun HomeScreen(
                     )
                     DrawerItem(
                         label = stringResource(R.string.menu_premium),
-                        icon = Icons.Default.Star,
+                        icon = Icons.Default.WorkspacePremium,
                         onClick = {
                             scope.launch { drawerState.close() }
                             onPaymentClick(false)
@@ -255,6 +259,7 @@ fun HomeScreen(
                     DrawerItem(
                         label = stringResource(R.string.menu_rate_app),
                         icon = Icons.Default.Star,
+                        iconTint = Color(0xFFFFC107),
                         onClick = {
                             scope.launch { drawerState.close() }
                             ShareUtil.rateApp(context)
